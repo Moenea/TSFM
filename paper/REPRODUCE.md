@@ -1,85 +1,62 @@
-# Reproducing the XMEAS10 / IDV13 manuscript
+# Reproducing the XMEAS10 / IDV13 manuscript (protocol v2, 2026-10-02)
 
 Target `XMEAS10 Purge Rate`, disturbance IDV13 at magnitude 25, horizon `H = 5`
-(15 min), clean window `C = 10` (30 min). Test set = Run9 + Run10 concatenated
-(4000 samples, 3618 forecast windows, Δt = 3 min).
+(15 min), clean window `C = 10` (30 min), **confirmed alarms** with on-delay `k = 3`
+(9 min), **false-alarm budget β = 1 %** calibrated to 0.8β on the healthy windows of
+Runs 11-17. Test set = 12 held-out runs (9, 10, 18-27): 21,708 windows, 8,372 clean,
+344 positives, 6,101 pre-onset healthy windows, 327 confirmed onsets (127 reachable).
 
 ## One command
 
 ```bash
-python scripts/reproduce_paper_metrics.py \
-    --verify 'results/XMEAS10 Purge Rate_Summary_clean10.csv'
+PYTHONNOUSERSITE=1 python scripts/prognosis_budget_eval.py --config setting/bm_budget_v2.yaml \
+    --out results/budget_v2/main.csv
 ```
 
-Prints the diagnostics below and writes
-`results/XMEAS10 Purge Rate_Summary_paper.csv`:
+(`PYTHONNOUSERSITE=1` keeps `~/.local` from shadowing the `tsfm` env.) Defaults:
+`--score any --alloc search --safety 0.8 --on-delay 3 --budget 0.01 --clean-on raw`.
 
-```
-windows=3618  clean=1476  positives=101  negatives=1375
-onset events=62  reachable under the clean filter=28
-of the positives, already out of band at step 1: 25 (24.8%)
-```
+| Manuscript | Source |
+|---|---|
+| Table 1 — prognostic recall | `main.csv` `recall` |
+| Table 2 — FAR in normal operation (%) | `main.csv` `FAR` ×100 |
+| Table 3 — mean lead time | `main.csv` `lead_min` |
+| Table 4 — ablation at 1 % / 100 % | `main.csv` rows raw/diff/diff2/union (+ `deltas`) |
+| Table 5 — horizon-mean MSE ×10³ | `main.csv` `MSE_H_x1e3` |
+| Sec. 4.7 sensitivities | `results/budget_v2/{k1,k2,k5,beta0p5,beta2,C15,C20,delta0,common}.csv` |
+| Open pool (Sec. 4.7) | `main.csv` rows `unionFM` |
+| Figs. 4-7 | `figures/IDV13_XMEAS10/v2/plot_v2_figures.py` (reads the CSVs) |
+| Algorithm 1 | `paper/algorithm1.tex` → `pdflatex` → `pdftoppm -png -r 300 -singlefile` |
 
-| Manuscript | Source | Verified |
-|---|---|---|
-| Table 1 — prognostic recall | `Summary_paper.csv` `recall` | 66/66 |
-| Table 2 — false prognosis rate | `Summary_paper.csv` `FAR` | 66/66 |
-| Table 3 — mean lead time | `Summary_paper.csv` `lead_min` | 66/66 |
-| Table 4 — improvement over raw | derived from Tables 1/2/3/5 | 32/32 |
-| Table 5 — horizon-mean MSE ×10³ | `Summary_mse.csv` `MSE_all` | 66/66 |
-| Figs. 3–7 | `figures/IDV13_XMEAS10/plot_paper_figures.ipynb` | 192/192 |
+Sensitivity runs: `--on-delay 1|2|5`, `--budget 0.005|0.02`, `--C 15|20`, `--delta0`,
+`--alloc common` (write each with its own `--out`).
 
-`MSE_all` in `Summary_mse.csv` is **already** scaled by 10³ — Table 5 uses it
-verbatim, do not rescale.
+The manuscript edits themselves are scripted: `paper/apply_v2_protocol_edits.py <unpacked-docx-dir>`
+applied to the v1 file `manuscript.BACKUP-before-v2protocol-Oct02.docx` (unzip → merge runs →
+script → zip). Numbers in the docx are read from `results/budget_v2/main.csv` by that script.
 
-## Why there is a separate script
+## Inputs (frozen forecasts on the new splits)
 
-`utils/batch_metrics.py` implements an older convention and is deliberately left
-untouched so every other consumer keeps its exact behaviour. It differs from the
-manuscript in three ways:
-
-| | manuscript | `batch_metrics.py` |
-|---|---|---|
-| alarm rule | any of the `H` forecast steps leaves the band (Eqs. 19, 21, 22) | latter half only, `half_start = eval_steps // 2` |
-| lead time | averaged over `D`, the onsets the method anticipates; warning issued at the forecast origin, so the range is `[Δt, H·Δt]` = 3–15 min (Eq. 23) | missed onsets folded in as zero lead, origin not counted, range `[0, H·Δt]` |
-| clean filter | `C = 10` | read from `params.input_clean_steps` |
-
-Measured impact at `C = 10` (Union, ρ = 100% / ρ = 1%):
-
-- alarm rule: recall 0.792 → 0.784; the largest single shift is raw@1%,
-  0.446 → 0.371. FAR moves by ≤ 0.0015.
-- lead time: Union@1% 10.82 → 3.53 min, because the zero-lead misses
-  re-introduce recall into the lead metric.
-
-Both scripts import `build_window_starts` and `contiguous_events` from
-`utils.batch_metrics`, so window construction and event segmentation cannot
-drift apart between the two paths.
-
-## Choice of C
+The adapted checkpoints are the frozen `train25p5` Timer-XL runs (raw / diff / diff2 ×
+6 ratios) and the `train25` DL baselines; they were only *inferred* on two new splits:
 
 ```bash
-python scripts/c_sensitivity_sweep.py
+CUDA_VISIBLE_DEVICES=0 bash scripts/adaptation/xmeas10/infer_budget_timerxl.sh    # -> results/x10_{raw,diff,diff2}_{ratio}_{cal25,test12}
+CUDA_VISIBLE_DEVICES=1 bash scripts/adaptation/xmeas10/infer_budget_baselines.sh  # -> results/x10_{model}_{ratio}_{cal25,test12}
 ```
 
-| C | min | positives | negatives | onsets | Union@1% | keep | Union@1% − best baseline@100% | NaN lead cells |
-|---|---|---|---|---|---|---|---|---|
-| **10** | **30** | **101** | **1375** | **28** | **0.723** | **91.2%** | **+0.188** | **0** |
-| 15 | 45 | 76 | 1304 | 18 | 0.711 | 91.5% | +0.158 | 3 |
-| 20 | 60 | 54 | 1260 | 13 | 0.685 | 86.0% | +0.111 | 3 |
-| 25 | 75 | 42 | 1228 | 11 | 0.690 | 82.9% | +0.071 | 3 |
-| 30 | 90 | 40 | 1198 | 9 | 0.700 | 82.4% | +0.075 | 3 |
+Splits: `setting/TEP_IDV13_XMEAS10_5var_{raw,diff,diff2}_train25_{cal25,test12}.yaml`
+(train/val lists identical to the adaptation split so the scaler is unchanged). Runs 9-10
+inside `test12` reproduce the frozen Run 9-10 dirs (max |Δ| 1.4e-5 Timer-XL, 7e-9 DL).
+Zero-shot FMs: `results/x10_{timemoe,sundial}_{cal25,test12}` are concatenations of the
+frozen `fm_*_gate25` / `fm_*_mag25_test` / `fm_*_testext25` dirs.
 
-Raising `C` shrinks the sample fast and lets the baselines improve at ρ = 100%,
-so the headline "∇ at 1% data beats the best baseline at 100% data" margin
-collapses from +0.119 (C = 10) to exactly 0.000 at C = 25 and C = 30. At C ≥ 15
-three lead-time cells become undefined (STA-ConvBiLSTM@1%, CNN-LSTM@1%,
-LSTM-GRU@5% anticipate no event at all). `C = 10` also has the simplest physical
-reading: the process must have been in band for 30 min, twice the 15 min
-forecast horizon.
+## Why the protocol changed (v1 → v2)
 
-## Deprecated column
-
-`results/XMEAS10 Purge Rate_Summary_clean10.csv` is the original frozen run. Its
-`recall` and `FAR` columns are authoritative and reproduce exactly (max |diff|
-≈ 1e-16), but its **`lead_min` column uses the old convention** (raw@1% reads
-1.887 where Table 3 reports 8.09). Use `Summary_paper.csv` for lead time.
+v1 (`scripts/reproduce_paper_metrics.py`, `results/XMEAS10 Purge Rate_Summary_paper.csv`,
+still reproducible) counted every single-sample 3σ excursion as an onset and mixed
+in-fault "lingering" windows into the FAR denominator; the ∇ ∨ ∇² union had FAR 8-16 %.
+Diagnosis and design: `docs/superpowers/specs/2026-10-02-far-budgeted-protocol-v2-design.md`.
+v2 = confirmed alarms (ISA-18.2 on-delay) + pre-onset FAR (Eq. 17 of the v1 paper taken
+literally) + split-conformal alarm margins calibrated to a budget + budget allocation over
+the union members, all identical for every method; ∇² is kept as an analysed, excluded member.

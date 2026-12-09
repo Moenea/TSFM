@@ -1,0 +1,118 @@
+params:
+  target: XMEAS10 Purge Rate
+  limit_csv_path: /home/aicode/sherwin/TSFM/setting/limits_tep_xmeas10_mag25.csv
+  data_root: /home/aicode/sherwin/dataset/TEP/csv_5var_lowmag
+  results_root: ./results
+  seq_len: 96
+  pred_len: 96
+  eval_steps: 5        # H
+  input_clean_steps: 10   # C
+  on_delay: 3          # k consecutive out-of-band samples = confirmed alarm (9 min)
+  budget: 0.01         # beta, pre-onset false-prognosis budget
+  step_min: 3.0
+cal:   # Runs 11-17: healthy-window calibration of the margin delta (never trained/tested on)
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run11.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run12.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run13.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run14.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run15.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run16.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run17.csv
+test:  # Runs 9,10,18-27: 12 held-out test runs
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run9.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run10.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run18.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run19.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run20.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run21.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run22.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run23.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run24.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run25.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run26.csv
+- Mode1_SingleFault_SimulationCompleted_IDV13_Mode1_IDVInfo_13_25_Run27.csv
+methods:
+- {name: 'union||r0p01', members: [x10_raw_r0p01, x10_diff_r0p01]}
+- {name: 'diff||r0p01', members: [x10_diff_r0p01]}
+- {name: 'raw||r0p01', members: [x10_raw_r0p01]}
+- {name: 'diff2||r0p01', members: [x10_diff2_r0p01]}
+- {name: 'Time-MoE||r0p01', members: [x10_timemoe]}
+- {name: 'Sundial||r0p01', members: [x10_sundial]}
+- {name: 'STAConvBiLSTM||r0p01', members: [x10_STAConvBiLSTM_r0p01]}
+- {name: 'TCNTransformer||r0p01', members: [x10_TCNTransformer_r0p01]}
+- {name: 'DiPCALSTM||r0p01', members: [x10_DiPCALSTM_r0p01]}
+- {name: 'CNNLSTM||r0p01', members: [x10_CNNLSTM_r0p01]}
+- {name: 'LSTMGRU||r0p01', members: [x10_LSTMGRU_r0p01]}
+- {name: 'union||r0p05', members: [x10_raw_r0p05, x10_diff_r0p05]}
+- {name: 'diff||r0p05', members: [x10_diff_r0p05]}
+- {name: 'raw||r0p05', members: [x10_raw_r0p05]}
+- {name: 'diff2||r0p05', members: [x10_diff2_r0p05]}
+- {name: 'Time-MoE||r0p05', members: [x10_timemoe]}
+- {name: 'Sundial||r0p05', members: [x10_sundial]}
+- {name: 'STAConvBiLSTM||r0p05', members: [x10_STAConvBiLSTM_r0p05]}
+- {name: 'TCNTransformer||r0p05', members: [x10_TCNTransformer_r0p05]}
+- {name: 'DiPCALSTM||r0p05', members: [x10_DiPCALSTM_r0p05]}
+- {name: 'CNNLSTM||r0p05', members: [x10_CNNLSTM_r0p05]}
+- {name: 'LSTMGRU||r0p05', members: [x10_LSTMGRU_r0p05]}
+- {name: 'union||r0p1', members: [x10_raw_r0p1, x10_diff_r0p1]}
+- {name: 'diff||r0p1', members: [x10_diff_r0p1]}
+- {name: 'raw||r0p1', members: [x10_raw_r0p1]}
+- {name: 'diff2||r0p1', members: [x10_diff2_r0p1]}
+- {name: 'Time-MoE||r0p1', members: [x10_timemoe]}
+- {name: 'Sundial||r0p1', members: [x10_sundial]}
+- {name: 'STAConvBiLSTM||r0p1', members: [x10_STAConvBiLSTM_r0p1]}
+- {name: 'TCNTransformer||r0p1', members: [x10_TCNTransformer_r0p1]}
+- {name: 'DiPCALSTM||r0p1', members: [x10_DiPCALSTM_r0p1]}
+- {name: 'CNNLSTM||r0p1', members: [x10_CNNLSTM_r0p1]}
+- {name: 'LSTMGRU||r0p1', members: [x10_LSTMGRU_r0p1]}
+- {name: 'union||r0p25', members: [x10_raw_r0p25, x10_diff_r0p25]}
+- {name: 'diff||r0p25', members: [x10_diff_r0p25]}
+- {name: 'raw||r0p25', members: [x10_raw_r0p25]}
+- {name: 'diff2||r0p25', members: [x10_diff2_r0p25]}
+- {name: 'Time-MoE||r0p25', members: [x10_timemoe]}
+- {name: 'Sundial||r0p25', members: [x10_sundial]}
+- {name: 'STAConvBiLSTM||r0p25', members: [x10_STAConvBiLSTM_r0p25]}
+- {name: 'TCNTransformer||r0p25', members: [x10_TCNTransformer_r0p25]}
+- {name: 'DiPCALSTM||r0p25', members: [x10_DiPCALSTM_r0p25]}
+- {name: 'CNNLSTM||r0p25', members: [x10_CNNLSTM_r0p25]}
+- {name: 'LSTMGRU||r0p25', members: [x10_LSTMGRU_r0p25]}
+- {name: 'union||r0p5', members: [x10_raw_r0p5, x10_diff_r0p5]}
+- {name: 'diff||r0p5', members: [x10_diff_r0p5]}
+- {name: 'raw||r0p5', members: [x10_raw_r0p5]}
+- {name: 'diff2||r0p5', members: [x10_diff2_r0p5]}
+- {name: 'Time-MoE||r0p5', members: [x10_timemoe]}
+- {name: 'Sundial||r0p5', members: [x10_sundial]}
+- {name: 'STAConvBiLSTM||r0p5', members: [x10_STAConvBiLSTM_r0p5]}
+- {name: 'TCNTransformer||r0p5', members: [x10_TCNTransformer_r0p5]}
+- {name: 'DiPCALSTM||r0p5', members: [x10_DiPCALSTM_r0p5]}
+- {name: 'CNNLSTM||r0p5', members: [x10_CNNLSTM_r0p5]}
+- {name: 'LSTMGRU||r0p5', members: [x10_LSTMGRU_r0p5]}
+- {name: 'union||r1p0', members: [x10_raw_r1p0, x10_diff_r1p0]}
+- {name: 'diff||r1p0', members: [x10_diff_r1p0]}
+- {name: 'raw||r1p0', members: [x10_raw_r1p0]}
+- {name: 'diff2||r1p0', members: [x10_diff2_r1p0]}
+- {name: 'Time-MoE||r1p0', members: [x10_timemoe]}
+- {name: 'Sundial||r1p0', members: [x10_sundial]}
+- {name: 'STAConvBiLSTM||r1p0', members: [x10_STAConvBiLSTM_r1p0]}
+- {name: 'TCNTransformer||r1p0', members: [x10_TCNTransformer_r1p0]}
+- {name: 'DiPCALSTM||r1p0', members: [x10_DiPCALSTM_r1p0]}
+- {name: 'CNNLSTM||r1p0', members: [x10_CNNLSTM_r1p0]}
+- {name: 'LSTMGRU||r1p0', members: [x10_LSTMGRU_r1p0]}
+- {name: 'union3||r0p01', members: [x10_raw_r0p01, x10_diff_r0p01, x10_diff2_r0p01]}
+- {name: 'unionFM||r0p01', members: [x10_raw_r0p01, x10_diff_r0p01, x10_timemoe, x10_sundial]}
+- {name: 'unionFM2||r0p01', members: [x10_diff_r0p01, x10_timemoe, x10_sundial]}
+- {name: 'union3||r0p05', members: [x10_raw_r0p05, x10_diff_r0p05, x10_diff2_r0p05]}
+- {name: 'unionFM||r0p05', members: [x10_raw_r0p05, x10_diff_r0p05, x10_timemoe, x10_sundial]}
+- {name: 'unionFM2||r0p05', members: [x10_diff_r0p05, x10_timemoe, x10_sundial]}
+- {name: 'union3||r0p1', members: [x10_raw_r0p1, x10_diff_r0p1, x10_diff2_r0p1]}
+- {name: 'unionFM||r0p1', members: [x10_raw_r0p1, x10_diff_r0p1, x10_timemoe, x10_sundial]}
+- {name: 'unionFM2||r0p1', members: [x10_diff_r0p1, x10_timemoe, x10_sundial]}
+- {name: 'union3||r0p25', members: [x10_raw_r0p25, x10_diff_r0p25, x10_diff2_r0p25]}
+- {name: 'unionFM||r0p25', members: [x10_raw_r0p25, x10_diff_r0p25, x10_timemoe, x10_sundial]}
+- {name: 'unionFM2||r0p25', members: [x10_diff_r0p25, x10_timemoe, x10_sundial]}
+- {name: 'union3||r0p5', members: [x10_raw_r0p5, x10_diff_r0p5, x10_diff2_r0p5]}
+- {name: 'unionFM||r0p5', members: [x10_raw_r0p5, x10_diff_r0p5, x10_timemoe, x10_sundial]}
+- {name: 'unionFM2||r0p5', members: [x10_diff_r0p5, x10_timemoe, x10_sundial]}
+- {name: 'union3||r1p0', members: [x10_raw_r1p0, x10_diff_r1p0, x10_diff2_r1p0]}
+- {name: 'unionFM||r1p0', members: [x10_raw_r1p0, x10_diff_r1p0, x10_timemoe, x10_sundial]}
+- {name: 'unionFM2||r1p0', members: [x10_diff_r1p0, x10_timemoe, x10_sundial]}

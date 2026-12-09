@@ -69,3 +69,16 @@ Outputs:
 - Full Timer-XL runs: use the default `EPOCHS` (10) — omit the `EPOCHS=2` from the smoke.
 - The gate fuses diff (base) + raw + time_moe + sundial; baselines are evaluated alongside, not fused.
 - If you only want to re-aggregate after runs exist: `python scripts/adaptation/xmeas10/collect_compare.py`.
+
+---
+
+## Protocol v2 (2026-10-02): FAR-budgeted union, confirmed alarms, 12 test runs
+
+See `paper/REPRODUCE.md` (v2 section) and `docs/superpowers/specs/2026-10-02-far-budgeted-protocol-v2-design.md`.
+```bash
+CUDA_VISIBLE_DEVICES=0 bash scripts/adaptation/xmeas10/infer_budget_timerxl.sh     # frozen ckpts -> cal25/test12 splits
+CUDA_VISIBLE_DEVICES=1 bash scripts/adaptation/xmeas10/infer_budget_baselines.sh
+PYTHONNOUSERSITE=1 python scripts/prognosis_budget_eval.py --config setting/bm_budget_v2.yaml --out results/budget_v2/main.csv
+PYTHONNOUSERSITE=1 python figures/IDV13_XMEAS10/v2/plot_v2_figures.py
+```
+Proposed decision = budgeted union of raw ∨ ∇ (search allocation, safety 0.8, β = 1 %).

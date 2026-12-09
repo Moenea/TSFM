@@ -1,0 +1,44 @@
+CCE TEP revision — 16 October 2026
+
+Deliverables: manuscript_CCE_TEP.docx/pdf; Supplementary_CCE_TEP.docx/pdf;
+Highlights_CCE.docx/pdf; seven original figures in PNG and vector PDF.
+
+The main manuscript has 15 pages; the supplement has 6 pages. All pages
+were rendered using Microsoft Word and visually checked. Figures, references,
+equations and tables replace the original placeholders and unrelated artwork.
+
+Numerical basis: all 66 principal method–fraction records were reproduced
+to absolute tolerance 1e-10 for recall, both FAR measures and mean lead.
+New analyses: 5000 test-run cluster-bootstrap resamples and two calibrated,
+deterministic forecasting references (persistence and local-linear extrapolation).
+These calculations do not retrain the TEP neural models.
+
+Key definitions: 1% means 126 of 12663 eligible training windows. Validation
+and calibration are fixed. Standardization uses all training records, so the
+claim concerns optimization data rather than total information access.
+Primary outcome is window recall. Pre-first-onset FAR and all-clean FAR are
+reported separately. Lead is conditional on anticipated confirmed events.
+The calibration is empirical and does not provide a deployment-wide guarantee.
+
+Scientific limits retained explicitly: one TEP target/disturbance/magnitude,
+one adaptation subset seed, and task-adapted baseline implementations. The
+bootstrap does not measure training-seed or calibration uncertainty. These
+limitations can affect CCE review and cannot be removed by language editing.
+JJ26 results have deliberately not been included; they can be added once complete.
+
+Before actual submission, authors should review the revised scientific claims,
+author contributions, affiliations, funding, availability and AI-use statements.
+These author details are carried forward from the supplied manuscript. This
+revision has not been submitted. The journal-specific Guide for Authors could
+not be fetched (HTTP 403), so current portal requirements should be checked
+at submission. Five highlights are each below 85 characters; the abstract
+is below 250 words. Relevant official pages:
+https://www.sciencedirect.com/journal/computers-and-chemical-engineering/publish/guide-for-authors
+https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals
+
+Reproduction scripts and source result tables are in reproducibility/.
+Run the audit from the original TSFM repository with its saved forecasts and
+data available. The packaging directory does not include trained checkpoints
+or raw process records. The Word builder uses python-docx, pandas, numpy,
+latex2mathml and lxml, with Microsoft Office MML2OMML.XSL for native equations.
+The figures use matplotlib; PDF exports here were produced by Microsoft Word.

@@ -1,47 +1,42 @@
-% Algorithm 1 — Operator-augmented ensemble of TSFMs for few-shot fault prognosis
-% Standalone, cropped PDF (drop-in figure). The algorithm environment below can
-% also be copied verbatim into the manuscript source; it needs these packages in
-% the preamble:
-%   \usepackage{amsmath,amssymb}
-%   \usepackage[linesnumbered,ruled,vlined]{algorithm2e}
-% Compile:  pdflatex algorithm1.tex
-%   -> re-crop and re-insert algorithm1.pdf/png into manuscript.docx (the embedded
-%      image is not regenerated automatically).
-%
-% Equation cross-references match manuscript.docx / Methodology_Proposed_Method.docx:
-%   (3) control limits   (9) instance norm   (8) few-shot subset   (7) alignment
-%   (10) raw op  (11) diff op  (12) diff2 op  (13) diff2 restore
-%   (14) alarm flag  (16) lead time  (17) preFAR  (18) union rule
+% Algorithm 1 — Operator-augmented ensemble of TSFMs with a FAR-budgeted union (protocol v2)
+% Compile:  pdflatex algorithm1.tex ; pdftoppm -png -r 300 algorithm1.pdf algorithm1
+% Equation cross-references match manuscript.docx (v2 numbering):
+%   (3) control limits (4) confirmed alarm (10) instance norm (9) few-shot subset (8) alignment
+%   (11) raw op (12) diff op (13) diff2 op (14) diff2 restore
+%   (15) margined alarm flag (16) margin calibration (17) crossing time (18) lead time (19) FAR (20) budgeted union
 \documentclass[border=8pt]{standalone}
 \usepackage{amsmath,amssymb}
 \usepackage{float}
 \usepackage[linesnumbered,ruled,vlined]{algorithm2e}
 \usepackage{varwidth}
-
-% right-aligned triangle comment for the equation cross-references
 \SetKwComment{Eqc}{$\triangleright$\,}{}
-\SetCommentSty{textnormal}  % comments in normal roman (not typewriter)
+\SetCommentSty{textnormal}
 \SetKwInOut{Input}{Input}
 \SetKwInOut{Output}{Output}
-
 \begin{document}
 \begin{varwidth}{6.6in}
 \begin{algorithm}[H]
 \DontPrintSemicolon
-\caption{Operator-augmented ensemble of TSFMs for few-shot fault prognosis}
+\caption{Operator-augmented ensemble of TSFMs with a FAR-budgeted union}
 \label{alg:operator-ensemble}
-\Input{window stream $\{X_t\}$; target $y$; few-shot ratio $\rho$; pretrained TSFM $\theta_0$}
-\Output{union alarm decisions $\{A_t^{U}\}$ and per-operator forecasts on the test split}
+\Input{window stream $\{X_t\}$; target $y$; few-shot ratio $\rho$; pretrained TSFM $\theta_0$; healthy calibration windows $\mathcal{D}_c$; budget $\beta$}
+\Output{budgeted union decisions $\{A_t^{U}\}$ and per-operator forecasts on the test split}
 \BlankLine
-Fit control limits $(\ell,u)$ and scaler on healthy training data \Eqc*[r]{Eq.~(3),~(9)}
-Draw nested few-shot subset $\mathcal{S}_{\rho}$ by seeded permutation \Eqc*[r]{Eq.~(8)}
-Few-shot align the backbone $\theta$ from $\theta_0$ on $\mathcal{S}_{\rho}$ \Eqc*[r]{Eq.~(7)}
-\For{each view $v \in \{$\emph{raw}, \emph{diff}, \emph{diff2}$\}$}{
-  Infer $\hat{y}^{(v)}$ on validation and test; restore the difference views \Eqc*[r]{Eq.~(10)--(13)}
+Fit control limits $(\ell,u)$, on-delay $k$ and scaler on healthy training data \Eqc*[r]{Eq.~(3),~(4),~(10)}
+Draw nested few-shot subset $\mathcal{S}_{\rho}$ by seeded permutation \Eqc*[r]{Eq.~(9)}
+Few-shot align the backbone $\theta$ from $\theta_0$ on $\mathcal{S}_{\rho}$ \Eqc*[r]{Eq.~(8)}
+\For{each view $v \in \{$\emph{raw}, $\nabla$, $\nabla^{2}\}$}{
+  Infer $\hat{y}^{(v)}$ on calibration and test; restore the difference views \Eqc*[r]{Eq.~(11)--(14)}
+  Exceedance $s^{(v)}_t=\max_h \max(\hat{y}^{(v)}_{t+h}-u,\ \ell-\hat{y}^{(v)}_{t+h})$ on $\mathcal{D}_c$\;
 }
-Map each operator forecast to an alarm decision \Eqc*[r]{Eq.~(14)}
-Fuse the diff and diff2 decisions by the union rule \Eqc*[r]{Eq.~(18)}
-Score the union decisions for lead time and preFAR \Eqc*[r]{Eq.~(16),~(17)}
+\For{each budget allocation $(\beta_{\mathrm{raw}},\beta_{\nabla})$ on the calibration grid}{
+  Calibrate margins $\delta_v$ by the split-conformal order statistic \Eqc*[r]{Eq.~(16)}
+  Keep the allocation if the union FAR on $\mathcal{D}_c$ is within $\beta$; score its recall \Eqc*[r]{Eq.~(19)}
+}
+Select the admissible allocation with the highest calibration recall\;
+Map each operator forecast to a margined alarm decision on the test split \Eqc*[r]{Eq.~(15)}
+Fuse the level and velocity decisions by the budgeted union rule \Eqc*[r]{Eq.~(20)}
+Score the union decisions for recall, lead time and FAR \Eqc*[r]{Eq.~(18),~(19)}
 \Return union decisions $\{A_t^{U}\}$ and per-operator forecasts\;
 \end{algorithm}
 \end{varwidth}
